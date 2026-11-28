@@ -8,25 +8,35 @@ pipeline {
     stages {
         stage('Check Runtime') {
             steps {
-                sh 'echo Checking Jenkins environment...'
                 sh 'node --version'
                 sh 'npm --version'
             }
         }
-        stage('Checkout') {
+        
+        stage('Install Dependencies') {
             steps {
-                echo 'Executing checkout...'
+                sh 'npm ci'
             }
         }
-        stage('Build') {
-            steps {
-                echo 'Building...'
-            }
-        }
+
         stage('Test') {
             steps {
-                echo 'Testing...'
+                sh 'npm test'
             }
+        }
+    }
+
+    post {
+        success {
+            echo 'CI Pipeline completed successfully!'
+        }
+
+        failure {
+            echo 'CI Pipeline failed!'
+        }
+
+        always {
+            echo 'Pipeline execution finished.'
         }
     }
 }
