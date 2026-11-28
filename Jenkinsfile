@@ -2,6 +2,13 @@ pipeline {
     agent any
 
     stages {
+        stage('Check Runtime') {
+            steps {
+                sh 'echo Checking Jenkins environment...'
+                sh 'node --version'
+                sh 'npm --version'
+            }
+        }
         stage('Checkout') {
             steps {
                 echo 'Executing checkout...'
