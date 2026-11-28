@@ -7,7 +7,7 @@ test("GET / should return Hello World!", async () => {
   const response = await request(app).get("/");
 
   assert.equal(response.status, 200);
-  assert.equal(response.text, "Hello Jenkins!");
+  assert.equal(response.text, "Hello World!");
 });
 
 test("GET /health should return healthy status", async () => {
