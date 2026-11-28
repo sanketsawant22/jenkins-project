@@ -6,6 +6,11 @@ pipeline {
     }
 
     stages {
+        stage('Sankettttttttttttttttttttttttttttt') {
+            steps {
+                sh 'echo "This weebhook is working!!!!!!!!!!!!!!!!!"'
+            }
+        }
         stage('Check Runtime') {
             steps {
                 sh 'node --version'
