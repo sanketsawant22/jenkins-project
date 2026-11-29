@@ -26,38 +26,45 @@ pipeline {
         //     }
         // }
 
-        stage('Use Credentials') {
-            steps {
-                withCredentials([
-                    string(
-                        credentialsId: 'demo-api-token',
-                        variable: 'API_TOKEN'
-                    )
-                ]) {
-                    sh '''
-                        if [ -n "$API_TOKEN" ]; then
-                            echo "Credential injected successfully!"
-                        else
-                            echo "Credential is missing!"
-                            exit 1
-                        fi
-                    '''
-                }
-            }
-        }
+        // stage('Use Credentials') {
+        //     steps {
+        //         withCredentials([
+        //             string(
+        //                 credentialsId: 'demo-api-token',
+        //                 variable: 'API_TOKEN'
+        //             )
+        //         ]) {
+        //             sh '''
+        //                 if [ -n "$API_TOKEN" ]; then
+        //                     echo "Credential injected successfully!"
+        //                 else
+        //                     echo "Credential is missing!"
+        //                     exit 1
+        //                 fi
+        //             '''
+        //         }
+        //     }
+        // }
 
-        stage('Create Artifact') {
+        // stage('Create Artifact') {
+        //     steps {
+        //         sh '''
+        //             echo "Build Number: $BUILD_NUMBER" > build-info.txt
+        //             echo "Application: Jenkins Practice" >> build-info.txt
+        //         '''
+
+        //         archiveArtifacts artifacts: 'build-info.txt',
+        //                         fingerprint: true
+        //     }
+        // }
+
+        stage('Build Docker Image') {
             steps {
                 sh '''
-                    echo "Build Number: $BUILD_NUMBER" > build-info.txt
-                    echo "Application: Jenkins Practice" >> build-info.txt
+                    docker build -t jenkins-practice-app:${BUILD_NUMBER} .
                 '''
-
-                archiveArtifacts artifacts: 'build-info.txt',
-                                fingerprint: true
             }
         }
-
     }
 
     post {
