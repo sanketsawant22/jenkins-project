@@ -4,7 +4,7 @@ pipeline {
     tools {
         nodejs 'NodeJS-22'
     }
-    
+
     stages {
         
         stage('Check Runtime') {
@@ -79,6 +79,38 @@ pipeline {
                 '''
             }
         }
+
+        stage('Verify Deployment') {
+            steps {
+                sh '''
+                    echo "Checking application health..."
+
+                    attempt=1
+
+                    while [ $attempt -le 10 ]; do
+
+                        if docker exec jenkins-practice-deploy node -e "
+                            fetch('http://localhost:3000/health')
+                                .then(response => process.exit(response.ok ? 0 : 1))
+                                .catch(() => process.exit(1))
+                        "; then
+
+                            echo "Application is healthy!"
+                            exit 0
+                        fi
+
+                        echo "Attempt $attempt failed. Retrying in 3 seconds..."
+
+                        sleep 3
+                        attempt=$((attempt + 1))
+                    done
+
+                    echo "Application health check failed!"
+                    exit 1
+                '''
+            }
+        }
+
 
     }
 
