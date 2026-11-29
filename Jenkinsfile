@@ -6,11 +6,7 @@ pipeline {
     }
 
     stages {
-        stage('Sankettttttttttttttttttttttttttttt') {
-            steps {
-                sh 'echo "This weebhook is working!!!!!!!!!!!!!!!!!"'
-            }
-        }
+        
         stage('Check Runtime') {
             steps {
                 sh 'node --version'
@@ -27,6 +23,26 @@ pipeline {
         stage('Test') {
             steps {
                 sh 'npm test'
+            }
+        }
+
+        stage('Use Credentials') {
+            steps {
+                withCredentials([
+                    string(
+                        credentialsId: 'demo-api-token',
+                        variable: 'API_TOKEN'
+                    )
+                ]) {
+                    sh '''
+                        if [ -n "$API_TOKEN" ]; then
+                            echo "Credential injected successfully!"
+                        else
+                            echo "Credential is missing!"
+                            exit 1
+                        fi
+                    '''
+                }
             }
         }
     }
