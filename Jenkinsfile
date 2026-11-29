@@ -5,12 +5,20 @@ pipeline {
         nodejs 'NodeJS-22'
     }
 
+    environment {
+        DOCKERHUB_USER = 'sanketsawant22'
+        IMAGE_NAME = 'jenkins-practice-app'
+    }
+
     stages {
         
         stage('Check Runtime') {
             steps {
-                sh 'node --version'
-                sh 'npm --version'
+                sh '''
+                    node --version
+                    npm --version
+                    docker --version
+                '''
             }
         }
         
@@ -58,69 +66,86 @@ pipeline {
         //     }
         // }
 
-        stage('Build Docker Image') {
+        stage('Build And Push Docker Image') {
             steps {
-                sh '''
-                    docker build -t jenkins-practice-app:${BUILD_NUMBER} .
-                '''
+               withCredentials([
+                    usernamePassword(
+                        credentialsId: 'dockerhub-creds',
+                        usernameVariable: 'DOCKERHUB_USERNAME',
+                        passwordVariable: 'DOCKERHUB_PASSWORD'
+                    )
+                ]) {
+                    sh '''
+                        IMAGE="$DOCKERHUB_USERNAME/$IMAGE_NAME"
+
+                        echo "$DOCKERHUB_PASSWORD" | docker login -u "$DOCKERHUB_USERNAME" --password-stdin
+
+                        docker build -t $IMAGE_NAME:$BUILD_NUMBER .
+
+                        docker tag $IMAGE_NAME:$BUILD_NUMBER $DOCKERHUB_USER/$IMAGE_NAME:$BUILD_NUMBER
+
+                        docker push $DOCKERHUB_USER/$IMAGE_NAME:$BUILD_NUMBER
+
+                        docker logout
+                    '''
             }
         }
         
 
-        stage('Deploy Container') {
-            steps {
-                sh '''
-                    docker rm -f jenkins-practice-deploy || true
+        // stage('Deploy Container') {
+        //     steps {
+        //         sh '''
+        //             docker rm -f jenkins-practice-deploy || true
 
-                    docker run -d \
-                        --name jenkins-practice-deploy \
-                        -p 3001:3000 \
-                        jenkins-practice-app:${BUILD_NUMBER}
-                '''
-            }
-        }
+        //             docker run -d \
+        //                 --name jenkins-practice-deploy \
+        //                 -p 3001:3000 \
+        //                 jenkins-practice-app:${BUILD_NUMBER}
+        //         '''
+        //     }
+        // }
 
-        stage('Verify Deployment') {
-            steps {
-                sh '''
-                    echo "Checking application health..."
+        // stage('Verify Deployment') {
+        //     steps {
+        //         sh '''
+        //             echo "Checking application health..."
 
-                    attempt=1
+        //             attempt=1
 
-                    while [ $attempt -le 10 ]; do
+        //             while [ $attempt -le 10 ]; do
 
-                        if docker exec jenkins-practice-deploy node -e "
-                            fetch('http://localhost:3000/health')
-                                .then(response => process.exit(response.ok ? 0 : 1))
-                                .catch(() => process.exit(1))
-                        "; then
+        //                 if docker exec jenkins-practice-deploy node -e "
+        //                     fetch('http://localhost:3000/health')
+        //                         .then(response => process.exit(response.ok ? 0 : 1))
+        //                         .catch(() => process.exit(1))
+        //                 "; then
 
-                            echo "Application is healthy!"
-                            exit 0
-                        fi
+        //                     echo "Application is healthy!"
+        //                     exit 0
+        //                 fi
 
-                        echo "Attempt $attempt failed. Retrying in 3 seconds..."
+        //                 echo "Attempt $attempt failed. Retrying in 3 seconds..."
 
-                        sleep 3
-                        attempt=$((attempt + 1))
-                    done
+        //                 sleep 3
+        //                 attempt=$((attempt + 1))
+        //             done
 
-                    echo "Application health check failed!"
-                    exit 1
-                '''
-            }
-        }
+        //             echo "Application health check failed!"
+        //             exit 1
+        //         '''
+        //     }
+        // }
 
 
     }
 
     post {
         success {
-            echo 'CI Pipeline completed successfully!'
+            echo 'CI pipeline completed successfully!'
         }
 
         failure {
-            echo 'CI Pipeline failed!'
+            echo 'CI pipeline failed!'
         }
 
         always {
