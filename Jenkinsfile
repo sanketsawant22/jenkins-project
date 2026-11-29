@@ -88,9 +88,9 @@ pipeline {
 
                         docker logout
                     '''
+                }
             }
         }
-        
 
         // stage('Deploy Container') {
         //     steps {
@@ -141,11 +141,11 @@ pipeline {
 
     post {
         success {
-            echo 'CI pipeline completed successfully!'
+            echo 'CI Pipeline completed successfully!'
         }
 
         failure {
-            echo 'CI pipeline failed!'
+            echo 'CI Pipeline failed!'
         }
 
         always {
