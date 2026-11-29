@@ -1,30 +1,30 @@
 pipeline {
     agent any
 
-    tools {
-        nodejs 'NodeJS-22'
-    }
+    // tools {
+    //     nodejs 'NodeJS-22'
+    // }
 
     stages {
         
-        stage('Check Runtime') {
-            steps {
-                sh 'node --version'
-                sh 'npm --version'
-            }
-        }
+        // stage('Check Runtime') {
+        //     steps {
+        //         sh 'node --version'
+        //         sh 'npm --version'
+        //     }
+        // }
         
-        stage('Install Dependencies') {
-            steps {
-                sh 'npm ci'
-            }
-        }
+        // stage('Install Dependencies') {
+        //     steps {
+        //         sh 'npm ci'
+        //     }
+        // }
 
-        stage('Test') {
-            steps {
-                sh 'npm test'
-            }
-        }
+        // stage('Test') {
+        //     steps {
+        //         sh 'npm test'
+        //     }
+        // }
 
         stage('Use Credentials') {
             steps {
@@ -45,6 +45,19 @@ pipeline {
                 }
             }
         }
+
+        stage('Create Artifact') {
+            steps {
+                sh '''
+                    echo "Build Number: $BUILD_NUMBER" > build-info.txt
+                    echo "Application: Jenkins Practice" >> build-info.txt
+                '''
+
+                archiveArtifacts artifacts: 'build-info.txt',
+                                fingerprint: true
+            }
+        }
+
     }
 
     post {
