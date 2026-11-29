@@ -1,30 +1,30 @@
 pipeline {
     agent any
 
-    // tools {
-    //     nodejs 'NodeJS-22'
-    // }
-
+    tools {
+        nodejs 'NodeJS-22'
+    }
+    
     stages {
         
-        // stage('Check Runtime') {
-        //     steps {
-        //         sh 'node --version'
-        //         sh 'npm --version'
-        //     }
-        // }
+        stage('Check Runtime') {
+            steps {
+                sh 'node --version'
+                sh 'npm --version'
+            }
+        }
         
-        // stage('Install Dependencies') {
-        //     steps {
-        //         sh 'npm ci'
-        //     }
-        // }
+        stage('Install Dependencies') {
+            steps {
+                sh 'npm ci'
+            }
+        }
 
-        // stage('Test') {
-        //     steps {
-        //         sh 'npm test'
-        //     }
-        // }
+        stage('Test') {
+            steps {
+                sh 'npm test'
+            }
+        }
 
         // stage('Use Credentials') {
         //     steps {
@@ -65,6 +65,21 @@ pipeline {
                 '''
             }
         }
+        
+
+        stage('Deploy Container') {
+            steps {
+                sh '''
+                    docker rm -f jenkins-practice-deploy || true
+
+                    docker run -d \
+                        --name jenkins-practice-deploy \
+                        -p 3001:3000 \
+                        jenkins-practice-app:${BUILD_NUMBER}
+                '''
+            }
+        }
+
     }
 
     post {
